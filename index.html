@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система Управления МХЛОР - Иван Петрович</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-orange: #ff9800;
+            --accent-green: #4caf50;
+            --danger-red: #f44336;
+            --bg-color: #f5f7fa;
+            --panel-bg: #ffffff;
+            --word-blue: #005a9e;
+            --word-bg: #eaeaea;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .teacher-info {
+            font-size: 1.1rem;
+            margin-top: 5px;
+            color: #bdc3c7;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background: #34495e;
+            padding: 10px;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            margin: 0 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        nav button:hover, nav button.active {
+            background: var(--accent-orange);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .screen {
+            display: none;
+            background: var(--panel-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h2 {
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        /* Журнал */
+        .class-selector {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .class-selector select, .class-selector input {
+            padding: 8px 15px;
+            font-size: 1rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        .current-topic-badge {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--accent-green);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th { background-color: #f8f9fa; }
+
+        .student-name {
+            text-align: left;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .edit-name-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .average-badge {
+            font-weight: bold;
+            background: #34495e;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .category-badge {
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .badge-gatik { background: #e3f2fd; color: #0d47a1; }
+        .badge-zatik { background: #f5f5f5; color: #616161; }
+
+        /* Вкладки темы/доклады */
+        .sub-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .sub-nav button {
+            background: #e0e0e0;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .sub-nav button.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .sub-screen { display: none; }
+        .sub-screen.active { display: block; }
+
+        .topic-form {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-form input, .topic-form select, .topic-form button {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .topic-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            border-left: 5px solid #ccc;
+            background: #fff;
+            margin-bottom: 5px;
+        }
+        .topic-green { border-left-color: var(--accent-green); color: #2e7d32; font-weight: bold; }
+        .topic-grey { border-left-color: #9e9e9e; color: #757575; }
+
+        /* Элемент доклада */
+        .report-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .report-title {
+            font-weight: bold;
+            font-size: 1.05rem;
+            color: #2d3748;
+        }
+
+        .report-meta-text {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .status-badge {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .status-not-submitted { background: #fff5f5; color: var(--danger-red); border: 1px solid #feb2b2; }
+        .status-submitted { background: #f0fff4; color: var(--accent-green); border: 1px solid #9ae6b4; }
+
+        .btn-action {
+            background: var(--word-blue);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Реалистичный интерфейс MS Word */
+        .word-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .word-window {
+            background: var(--word-bg);
+            width: 950px;
+            max-width: 98%;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            overflow: hidden;
+            border: 1px solid #999;
+        }
+
+        .word-header-blue {
+            background: var(--word-blue);
+            color: white;
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .word-ribbon {
+            background: #f3f2f1;
+            border-bottom: 1px solid #d2d2d2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .word-tabs {
+            display: flex;
+            padding-left: 15px;
+            background: #eaeaea;
+            border-bottom: 1px solid #dfdfdf;
+        }
+
+        .word-tab {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            color: #333;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+        }
+
+        .word-tab.active {
+            background: #f3f2f1;
+            border-color: #d2d2d2;
+            font-weight: bold;
+            position: relative;
+            margin-bottom: -1px;
+        }
+
+        .word-action-panel {
+            padding: 10px 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background: #f3f2f1;
+        }
+
+        .word-tool-group {
+            border-right: 1px solid #ccc;
+            padding-right: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        /* Виртуальная линейка Word */
+        .word-ruler {
+            height: 18px;
+            background: #fff;
+            border-bottom: 1px solid #d2d2d2;
+            position: relative;
+            background-image: linear-gradient(to right, #ccc 1px, transparent 1px);
+            background-size: 10px 100%;
+        }
+
+        .word-page-workspace {
+            flex-grow: 1;
+            padding: 40px 20px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            background: #e1e1e1;
+        }
+
+        /* Страница А4 книжного формата */
+        .word-a4-page {
+            background: white;
+            width: 790px;
+            min-height: 1115px;
+            padding: 80px 90px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #000;
+            text-align: justify;
+        }
+
+        /* Элементы официального документа */
+        .doc-header-block {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        .doc-meta-left {
+            text-align: left;
+        }
+
+        .doc-target-right {
+            text-align: right;
+            max-width: 300px;
+        }
+
+        .word-a4-page h3 {
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            margin: 30px 0;
+            font-size: 18px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Селекты-пропуски */
+        .word-select-missing {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 15px;
+            padding: 2px;
+            border: 1px solid #999;
+            background: #fffdf0;
+            color: #000;
+            font-weight: bold;
+            border-radius: 2px;
+            cursor: pointer;
+            display: inline-block;
+            margin: 0 4px;
+        }
+
+        .word-select-missing.word-error {
+            border: 2px solid var(--danger-red) !important;
+            background: #ffebee !important;
+        }
+
+        .doc-signatures {
+            margin-top: 60px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #000;
+            width: 180px;
+            margin-top: 25px;
+            text-align: center;
+            font-size: 11px;
+            color: #444;
+        }
+
+        /* Реалистичный футер Word */
+        .word-status-bar {
+            background: var(--word-blue);
+            color: white;
+            padding: 4px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+        }
+
+        /* Расписание */
+        .day-section {
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .day-header {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .lesson-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .lesson-num {
+            background: var(--accent-orange); color: white;
+            width: 28px; height: 28px; display: flex;
+            align-items: center; justify-content: center;
+            border-radius: 4px; font-weight: bold; margin-right: 15px;
+        }
+
+        .lesson-time {
+            background: var(--accent-green); color: white;
+            padding: 4px 8px; border-radius: 4px;
+            font-size: 0.85rem; font-weight: bold; margin-right: 20px;
+            width: 85px; text-align: center;
+        }
+
+        .room-container { margin-right: 15px; display: flex; align-items: center; gap: 5px; }
+        .room-input {
+            background: #9b59b6; color: white; border: none;
+            padding: 4px; border-radius: 4px; font-size: 0.85rem;
+            width: 50px; text-align: center; font-weight: bold;
+        }
+
+        .lesson-details { flex-grow: 1; display: flex; justify-content: space-between; align-items: center; }
+        .empty-window { color: #bbb; font-style: italic; }
+        .class-badge { background: #7f8c8d; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; margin-left: 8px; }
+
+        .teacher-inputs select, .teacher-inputs input {
+            padding: 4px; font-size: 0.85rem; border: 1px solid #ccc; border-radius: 4px; margin-left: 5px;
+        }
+
+        .status-text { color: var(--danger-red); font-weight: bold; margin-left: 10px; }
+
+        .backup-section {
+            margin-top: 40px; padding: 15px; background: #f1f2f6;
+            border: 1px solid #ccc; border-radius: 6px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .backup-btn { background: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>МХЛОР — Московское Химико-Лаборантное Общество России</h1>
+        <div class="teacher-info">Преподаватель: Иван Петрович (Химическая математика) | Классы: 6Г, 8А, 9А</div>
+    </header>
+
+    <nav>
+        <button onclick="switchScreen('grades')" id="btn-grades" class="active">Оценки / ציונים</button>
+        <button onclick="switchScreen('topics')" id="btn-topics">Темы и Доклады / נושאים</button>
+        <button onclick="switchScreen('schedule')" id="btn-schedule">Расписание / מערכת שעות</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- Экран оценок -->
+        <div id="screen-grades" class="screen active">
+            <h2>Школьный журнал оценок</h2>
+            <div class="class-selector">
+                <div>
+                    <label>Класс: </label>
+                    <select id="class-select" onchange="renderGrades()">
+                        <option value="8А">8А класс ('ח 1)</option>
+                        <option value="6Г">6Г класс ('ו 4)</option>
+                        <option value="9А">9А класс ('ט 1)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Дата работы: </label>
+                    <input type="date" id="grade-date-select" onchange="renderGrades()">
+                </div>
+            </div>
+            <div id="current-topic-display" class="current-topic-badge"></div>
+            <table id="grades-table"></table>
+        </div>
+
+        <!-- Экран Темы и Доклады -->
+        <div id="screen-topics" class="screen">
+            <div class="sub-nav">
+                <button id="sub-btn-themes" class="active" onclick="switchSubScreen('themes')">Пройденные темы</button>
+                <button id="sub-btn-reports" onclick="switchSubScreen('reports')">Ежедневные доклады директору</button>
+            </div>
+            
+            <div id="sub-screen-themes" class="sub-screen active">
+                <h2>Последние пройденные темы</h2>
+                <div class="topic-form">
+                    <input type="date" id="new-topic-date">
+                    <input type="text" id="new-topic-name" placeholder="Название темы...">
+                    <select id="new-topic-style">
+                        <option value="normal">Обычная тема</option>
+                        <option value="green">Важная (Зеленая)</option>
+                        <option value="grey">Будущая (Серая)</option>
+                    </select>
+                    <button style="background: var(--accent-green); color:white; border:none; cursor:pointer;" onclick="addNewTopic()">Добавить тему</button>
+                </div>
+                <div id="topics-list"></div>
+            </div>
+
+            <div id="sub-screen-reports" class="sub-screen">
+                <h2>Официальные отчеты для директора МХЛОР</h2>
+                <div id="reports-list"></div>
+            </div>
+        </div>
+
+        <!-- Экран расписания -->
+        <div id="screen-schedule" class="screen">
+            <h2>Расписание занятий</h2>
+            <div id="schedule-container"></div>
+        </div>
+
+        <!-- Бэкап -->
+        <div class="backup-section">
+            <span><strong>Резервное копирование журнала:</strong> Сохраняйте и загружайте базу оценок здесь.</span>
+            <div>
+                <button class="backup-btn" onclick="exportData()">Экспорт</button>
+                <button class="backup-btn" style="background: var(--accent-orange)" onclick="document.getElementById('import-file').click()">Импорт</button>
+                <input type="file" id="import-file" style="display:none" onchange="importData(this)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно MS Word (Реалистичное оформление) -->
+    <div id="word-modal" class="word-modal">
+        <div class="word-window">
+            <div class="word-header-blue">
+                <span id="word-doc-title">Документ - Microsoft Word</span>
+                <div style="font-size:1.1rem; cursor:pointer;" onclick="closeWordModal()">✕</div>
+            </div>
+            <div class="word-ribbon">
+                <div class="word-tabs">
+                    <div class="word-tab active">Главная</div>
+                    <div class="word-tab">Вставка</div>
+                    <div class="word-tab">Разметка страницы</div>
+                    <div class="word-tab">Ссылки</div>
+                    <div class="word-tab">Вид</div>
+                </div>
+                <div class="word-action-panel">
+                    <div class="word-tool-group">
+                        <span style="font-family:'Times New Roman'; font-weight:bold; font-size:0.9rem; background:white; padding:2px 6px; border:1px solid #ccc;">Times New Roman</span>
+                        <span style="font-size:0.9rem; background:white; padding:2px 6px; border:1px solid #ccc;">14</span>
+                    </div>
+                    <div class="word-tool-group">
+                        <b>Ж</b> <i>К</i> <u>Ч</u> <strike>Перечеркнутый</strike>
+                    </div>
+                    <div class="word-tool-group" style="border:none;">
+                        <span>Выравнивание: по ширине</span>
+                    </div>
+                </div>
+                <div class="word-ruler"></div>
+            </div>
+            
+            <div class="word-page-workspace">
+                <div class="word-a4-page" id="word-page-content">
+                    <!-- Официальный текст А4 генерируется скриптом -->
+                </div>
+            </div>
+            
+            <div class="word-status-bar">
+                <div>Страница: 1 из 1 | Число слов: ~340 | Русский</div>
+                <div>
+                    <button class="backup-btn" style="background:#5c5c5c; padding:4px 10px; font-size:0.8rem; margin-right:10px;" onclick="closeWordModal()">Закрыть</button>
+                    <button class="backup-btn" style="background:#27ae60; padding:4px 12px; font-size:0.8rem;" id="word-submit-btn">Подписать и сдать Директору</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const students8A = ["Александр Воронов", "Алексей Смирнов", "Арсений Попов", "Артём Морозов", "Даниил Лебедев", "Дмитрий Васильев", "Илья Кузнецов", "Лев Соколов", "Максим Новиков", "Марк Козлов"];
+        const students6G = ["Никита Андреев", "Владимир Борисов", "Денис Волков", "Егор Дмитриев", "Иван Егоров", "Павел Николаев", "Степан Захаров", "Тимофей Сорокин", "Олег Макаров", "Андрей Воробьев"];
+        const students9A = ["Кирилл Михайлов", "Антон Николаев", "Сергей Попов", "Роман Романов", "Илья Степанов", "Вячеслав Киселев", "Евгений Титов", "Вадим Кудрявцев", "Константин Баранов", "Артур Филиппов"];
+
+        const baseTimes = [
+            "07:00 — 7:45", "7:55 — 8:30", "8:45 — 9:20", "10:00 — 10:40", "10:50 — 11:20",
+            "11:40 — 12:30", "12:35 — 13:00", "13:10 — 13:40", "13:50 — 14:20", "14:45 — 15:30"
+        ];
+
+        // 5 Крупных докладов с 5 пропусками в каждом и валидацией ответов
+        const reportTemplates = {
+            1: {
+                title: "«Отчёт о готовности лабораторного инвентаря МХЛОР»",
+                answers: ["реактивов", "калибровку", "компьютерный", "июньских", "безопасности"],
+                html: (d) => `<div class="doc-header-block">
+                    <div class="doc-meta-left">МХЛОР Таб-Док<br>Исх. №00${d}/2026<br>Дата: ${d}.06.2026</div>
+                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
+                </div>
+                <h3>РАПОРТ ОБ ОБЕСПЕЧЕНИИ ЛАБОРАТОРИЙ</h3>
+                <p>Настоящим докладываю, что по состоянию на первую декаду июня все подведомственные химические лаборатории и учебные классы полностью укомплектованы материально-технической базой. В основном хранилище имеется необходимый годовой запас химических
+                <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="реактивов">реактивов</option><option value="чернил">чернил</option></select>, мерных стеклянных колб и спиртовых горелок.</p>
+                <p>Старшие лаборанты провели плановую техническую <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="покраску">покраску</option><option value="калибровку">калибровку</option></select> электронных аналитических весов и автоматических дозаторов в кабинете математического моделирования. Программа проведения практических испытаний полностью утверждена методическим советом общества, а <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="компьютерный">компьютерный</option><option value="актовый">актовый</option></select> класс готов к пиковым вычислительным нагрузкам во время моделирования реакций.</p>
+                <p>График <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="майских">майских</option><option value="июньских">июньских</option></select> лабораторных работ доведен до сведения преподавательского состава. Санитарные узлы и системы экстренной вентиляции функционируют в штатном режиме, нарушений техники <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="безопасности">безопасности</option><option value="строевой">строевой</option></select> не выявлено. Лаборатории готовы к приёму учащихся классов МХЛОР.</p>
+                <div class="doc-signatures">
+                    <div>Докладчик:<br>Преподаватель МХЛОР<div class="signature-line">Иван Петрович</div></div>
+                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
+                </div>`
+            },
+            2: {
+                title: "«Годовой отчёт о выполнении программы по Химической Математике»",
+                answers: ["выполнено", "компьютерах", "зачетов", "удовлетворительно", "усвоена"],
+                html: (d) => `<div class="doc-header-block">
+                    <div class="doc-meta-left">МХЛОР Уч-Метод<br>Исх. №01${d}/2026<br>Дата: ${d}.06.2026</div>
+                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
+                </div>
+                <h3>АНАЛИТИЧЕСКИЙ ОТЧЕТ ПО УЧЕБНОЙ ПРОГРАММЕ</h3>
+                <p>Предоставляю итоговый отчет о реализации междисциплинарного курса «Химическая математика» за прошедший учебный период. На протяжении отчетного цикла было успешно <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="выполнено">выполнено</option><option value="пропущено">пропущено</option></select> плановое количество комплексных практических занятий.</p>
+                <p>Особое внимание уделялось проведению численных экспериментов и расчётов на персональных <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="компьютерах">компьютерах</option><option value="калькуляторах">калькуляторах</option></select> (ПК). Ученики старших групп детально изучили алгоритмы расчета химических балансов. Большинство учащихся успешно справились с решением матричных уравнений и допущены до сдачи итоговых <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="зачетов">зачетов</option><option value="проектов">проектов</option></select>.</p>
+                <p>Показатели успеваемости в параллелях оцениваются как <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="неудовлетворительно">неудовлетворительно</option><option value="удовлетворительно">удовлетворительно</option></select>. Интеграция математического анализа и базовых принципов стехиометрии признана эффективной, а программа курса полностью <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="усвоена">усвоена</option><option value="провалена">провалена</option></select> профильными классами.</p>
+                <div class="doc-signatures">
+                    <div>Докладчик:<br>Преподаватель МХЛОР<div class="signature-line">Иван Петрович</div></div>
+                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
+                </div>`
+            },
+            3: {
+                title: "«Итоговый рапорт по научно-исследовательской работе в агрономической теплице»",
+                answers: ["агронома", "кактусов", "300-м", "семян", "вентиляции"],
+                html: (d) => `<div class="doc-header-block">
+                    <div class="doc-meta-left">МХЛОР Агро-Био<br>Исх. №02${d}/2026<br>Дата: ${d}.06.2026</div>
+                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
+                </div>
+                <h3>РАПОРТ О НАУЧНО-ИССЛЕДОВАТЕЛЬСКОЙ ДЕЯТЕЛЬНОСТИ В ТЕПЛИЦЕ</h3>
+                <p>Настоящим документом фиксируются результаты опытно-агрономической деятельности, выполненной в рамках весенне-летнего цикла исследований. В ходе выполнения служебных обязанностей биолога и <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="агронома">агронома</option><option value="зоолога">зоолога</option></select> МХЛОР, мной проводился ежедневный мониторинг состояния экспериментальных посадок.</p>
+                <p>В рамках отчёта сообщаю о показателях вегетативного роста и темпах созревания контрольных культур (перцев, подсолнухов, а также редких видов <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="кактусов">кактусов</option><option value="пальм">пальм</option></select>), размещенных в специализированном учебном <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="300-м">300-м</option><option value="101-м">101-м</option></select> кабинете. По итогам сезона были собраны значительные объёмы сортовых <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="семян">семян</option><option value="плодов">плодов</option></select> для последующего селекционного размножения.</p>
+                <p>Автоматические системы полива и принудительной <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="вентиляции">вентиляции</option><option value="отопления">отопления</option></select> агрокомплекса очищены, проверены и подготовлены к эксплуатации в условиях повышенных температур летнего периода. Теплица находится в оптимальном состоянии.</p>
+                <div class="doc-signatures">
+                    <div>Докладчик:<br>Биолог-агроном МХЛОР<div class="signature-line">Иван Петрович</div></div>
+                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
+                </div>`
+            },
+            4: {
+                title: "«Аналитическая записка по теме 'Перечислительные данные' в 8А классе»",
+                answers: ["успеваемости", "списков", "компьютерах", "выставлены", "журнал"],
+                html: (d) => `<div class="doc-header-block">
+                    <div class="doc-meta-left">МХЛОР Стат-Анализ<br>Исх. №03${d}/2026<br>Дата: ${d}.06.2026</div>
+                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
+                </div>
+                <h3>АНАЛИТИЧЕСКАЯ ЗАПИСКА ПО ИТОГАМ КОНТРОЛЬНОЙ РАБОТЫ</h3>
+                <p>Настоящая записка содержит детальный разбор и статистический анализ показателей текущей <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="успеваемости">успеваемости</option><option value="посещаемости">посещаемости</option></select> учащихся 8А класса по сложной сквозной теме «Перечислительные данные в математическом моделировании».</p>
+                <p>В ходе проверки усвоения материала было установлено, что наибольшую сложность вызвало проектирование вложенных динамических структур и пользовательских <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="списков">списков</option><option value="графиков">графиков</option></select>. Большинство учащихся смогли успешно реализовать предложенные алгоритмические структуры на персональных <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="компьютерах">компьютерах</option><option value="планшетах">планшетах</option></select> в рамках двухчасовой лабораторной сессии.</p>
+                <p>Все заработанные учащимися итоговые баллы за выполнение контрольного задания были своевременно проверены, верифицированы и <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="выставлены">выставлены</option><option value="аннулированы">аннулированы</option></select> в официальный классный электронный <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="журнал">журнал</option><option value="каталог">каталог</option></select> МХЛОР. Общий балл по классу соответствует целевым ориентирам.</p>
+                <div class="doc-signatures">
+                    <div>Докладчик:<br>Преподаватель МХЛОР<div class="signature-line">Иван Петрович</div></div>
+                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
+                </div>`
+            },
+            5: {
+                title: "«План междисциплинарных практических занятий МХЛОР»",
+                answers: ["интеграцию", "растениеводства", "уравнений", "цифровые", "директору"],
+                html: (d) => `<div class="doc-header-block">
+                    <div class="doc-meta-left">МХЛОР План-Июнь<br>Исх. №04${d}/2026<br>Дата: ${d}.06.2026</div>
+                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
+                </div>
+                <h3>ПЕРСПЕКТИВНЫЙ ПЛАН НАУЧНО-ПРАКТИЧЕСКИХ ЗАНЯТИЙ</h3>
+                <p>Настоящим утверждаю долгосрочный график исследовательской деятельности на базе академических лабораторий МХЛОР. Ключевой вектор в рамках июньских учебных модулей будет направлен на глубокую <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="интеграцию">интеграцию</option><option value="изоляцию">изоляцию</option></select> математических методов анализа и биологических основ <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="растениеводства">растениеводства</option><option value="животноводства">животноводства</option></select>.</p>
+                <p>Студентами и лаборантами запланировано составление систем дифференциальных <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="уравнений</option><option value="неравенств">уравнений</option></select> массообмена, а также оценка осмотического давления в клеточных структурах подсолнечника. Все полученные метрики учащиеся будут самостоятельно заносить в персональные <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="цифровые">цифровые</option><option value="бумажные">бумажные</option></select> планшеты-тетради.</p>
+                <p>Итоговые аналитические таблицы по результатам июньских замеров будут агрегированы и направлены лично <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="директору">директору</option><option value="министру">министру</option></select> МХЛОР для оценки эффективности работы летних междисциплинарных модулей.</p>
+                <div class="doc-signatures">
+                    <div>Докладчик:<br>Преподаватель МХЛОР<div class="signature-line">Иван Петрович</div></div>
+                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
+                </div>`
+            }
+        };
+
+        // Загрузка и проверка баз (Защита от перезаписи старых оценок)
+        let gradesDB = localStorage.getItem('mhlor_grades') ? JSON.parse(localStorage.getItem('mhlor_grades')) : null;
+        if (!gradesDB) {
+            gradesDB = { "6Г": [], "8А": [], "9А": [] };
+            let fill = (c, arr) => arr.forEach((n, i) => gradesDB[c].push({ name: n, category: (i % 3 === 0) ? "גаט''ק" : "זаט''ק", marks: {} }));
+            fill("8А", students8A); fill("6Г", students6G); fill("9А", students9A);
+            
+            // АВТОЗАПОЛНЕНИЕ ОЦЕНОК ДЛЯ 6Г и 9А (8А пустой - под твою личную руку)
+            const datesToFill = ["2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05"];
+            const variants = ["5", "4", "3", "5", "Н", "4"];
+            
+            ["6Г", "9А"].forEach(cl => {
+                gradesDB[cl].forEach(st => {
+                    datesToFill.forEach(dt => {
+                        st.marks[dt] = variants[Math.floor(Math.random() * variants.length)];
+                    });
+                });
+            });
+            localStorage.setItem('mhlor_grades', JSON.stringify(gradesDB));
+        }
+
+        if (!localStorage.getItem('mhlor_topics')) {
+            localStorage.setItem('mhlor_topics', JSON.stringify([
+                { date: "2026-06-01", name: "Введение в хим-математику", style: "green" },
+                { date: "2026-06-02", name: "Анализ погрешностей вычислений на ПК", style: "normal" },
+                { date: "2026-06-03", name: "Изучение вегетации высших растений", style: "normal" },
+                { date: "2026-06-04", name: "Перечислительные данные и списки структур", style: "green" },
+                { date: "2026-06-05", name: "Экзаменационная работа по МХЛОР сессии", style: "normal" }
+            ]));
+        }
+        if (!localStorage.getItem('mhlor_submitted_reports')) {
+            localStorage.setItem('mhlor_submitted_reports', JSON.stringify([]));
+        }
+
+        function generateFixedSchedule() {
+            let days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+            let db = {};
+            days.forEach(d => {
+                db[d] = [];
+                let max = (d === 'sat') ? 5 : 10;
+                for(let i = 1; i <= max; i++) {
+                    let name = "——"; let cl = ""; let isIP = false; let r = "001";
+                    if (d !== 'sat' && i === 1) {
+                        if (d === 'mon') { name = "Разговоры о важном"; cl = "8А"; r = "162"; }
+                        else if (d === 'tue') { name = "——"; }
+                    }
+                    else if (i === 2 || i === 3) {
+                        name = "Химическая математика"; isIP = true;
+                        cl = (d==='sun'||d==='wed') ? "8А" : (d==='mon'||d==='thu' ? "6Г" : "9A");
+                        r = "001";
+                    } 
+                    else if (i === 4) { name = "Иврит"; r = "063"; }
+                    else if (i === 5) { name = "Английский"; r = "184"; }
+                    else if (d !== 'sat' && i === 6) { name = "Робототехника"; r = "060"; }
+                    else if (d !== 'sat' && i === 7) { name = "Естествознание"; r = "208"; }
+                    else if (d !== 'sat' && i === 10) { name = "Доп. Уроки"; r = "002"; }
+
+                    db[d].push({ num: i, time: baseTimes[i-1], name: name, class: cl, isIvanPetrovich: isIP, room: r, overrideType: "", machlifName: "", eventName: "" });
+                }
+            });
+            return db;
+        }
+        if (!localStorage.getItem('mhlor_schedule')) {
+            localStorage.setItem('mhlor_schedule', JSON.stringify(generateFixedSchedule()));
+        }
+
+        // Подгружаем актуальные данные из памяти
+        let topicsDB = JSON.parse(localStorage.getItem('mhlor_topics'));
+        let scheduleDB = JSON.parse(localStorage.getItem('mhlor_schedule'));
+        let submittedReports = JSON.parse(localStorage.getItem('mhlor_submitted_reports'));
+        let activeReportDay = null;
+
+        function switchScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(`screen-${id}`).classList.add('active');
+            document.getElementById(`btn-${id}`).classList.add('active');
+            if(id === 'grades') renderGrades();
+            if(id === 'topics') renderTopicsTab();
+            if(id === 'schedule') renderSchedule();
+        }
+
+        function switchSubScreen(id) {
+            document.querySelectorAll('.sub-screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sub-nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(`sub-screen-${id}`).classList.add('active');
+            document.getElementById(`sub-btn-${id}`).classList.add('active');
+        }
+
+        // Журнал оценок
+        function renderGrades() {
+            const cl = document.getElementById('class-select').value;
+            const dt = document.getElementById('grade-date-select').value;
+            const table = document.getElementById('grades-table');
+            const badge = document.getElementById('current-topic-display');
+            
+            if(!dt) { table.innerHTML = "<tr><td>Выберите дату выше</td></tr>"; badge.style.display="none"; return; }
+            
+            let matched = topicsDB.find(t => t.date === dt);
+            badge.style.display = "block";
+            badge.innerHTML = matched ? `📚 Тема: <strong>${matched.name}</strong>` : `ℹ️ Тема на эту дату не задана.`;
+
+            let html = `<tr><th>Ученик</th><th>Ср. балл</th><th>Категория</th><th>Оценка за ${dt.split('-').reverse().join('.')}</th></tr>`;
+            gradesDB[cl].forEach((st, idx) => {
+                let currentMark = st.marks[dt] || "";
+                let marksArr = Object.values(st.marks).map(v => parseInt(v)).filter(v => !isNaN(v));
+                let avg = marksArr.length ? (marksArr.reduce((a,b)=>a+b, 0)/marksArr.length).toFixed(1) : "—";
+                html += `<tr>
+                    <td class="student-name"><span>${st.name}</span><button class="edit-name-btn" onclick="editStName('${cl}',${idx})">✏️</button></td>
+                    <td><span class="average-badge">${avg}</span></td>
+                    <td><span class="category-badge ${st.category.includes('גаט')?'badge-gatik':'badge-zatik'}">${st.category}</span></td>
+                    <td>
+                        <select onchange="saveMark('${cl}',${idx},'${dt}',this.value)">
+                            <option value="" ${currentMark===''?'selected':''}>-</option>
+                            <option value="5" ${currentMark==='5'?'selected':''}>5</option>
+                            <option value="4" ${currentMark==='4'?'selected':''}>4</option>
+                            <option value="3" ${currentMark==='3'?'selected':''}>3</option>
+                            <option value="2" ${currentMark==='2'?'selected':''}>2</option>
+                            <option value="Н" ${currentMark==='Н'?'selected':''}>Н</option>
+                        </select>
+                    </td>
+                </tr>`;
+            });
+            table.innerHTML = html;
+        }
+
+        function editStName(cl, idx) {
+            let n = prompt("Имя ученика:", gradesDB[cl][idx].name);
+            if(n) { gradesDB[cl][idx].name = n; localStorage.setItem('mhlor_grades', JSON.stringify(gradesDB)); renderGrades(); }
+        }
+
+        function saveMark(cl, idx, dt, val) {
+            gradesDB[cl][idx].marks[dt] = val;
+            localStorage.setItem('mhlor_grades', JSON.stringify(gradesDB));
+            renderGrades();
+        }
+
+        // Темы и Доклады
+        function renderTopicsTab() {
+            const list = document.getElementById('topics-list');
+            list.innerHTML = "";
+            [...topicsDB].sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(t => {
+                let div = document.createElement('div'); div.className = `topic-item ${t.style==='green'?'topic-green':(t.style==='grey'?'topic-grey':'')}`;
+                div.innerHTML = `<strong>${t.date.split('-').reverse().join('.')}</strong> | Химическая математика | ${t.name}`;
+                list.appendChild(div);
+            });
+
+            const repList = document.getElementById('reports-list');
+            repList.innerHTML = "";
+            
+            let today = new Date();
+            let currentDayOfMonth = today.getDate(); // Авто-прирост по текущий день включительно
+
+            for (let d = 1; d <= currentDayOfMonth; d++) {
+                let dateStr = `${d.toString().padStart(2,'0')}.06.2026`;
+                let isDone = submittedReports.includes(d);
+                let template = reportTemplates[d] || { title: `«Ежедневный доклад отрезка сессии за ${d} июня»` };
+
+                let div = document.createElement('div');
+                div.className = "report-item";
+                div.innerHTML = `
+                    <div class="report-info">
+                        <span class="report-title">${template.title}</span>
+                        <span class="report-meta-text">Дата: <strong>${dateStr}</strong> | Заглавный: <b>Иван Петрович</b></span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <span class="status-badge ${isDone?'status-submitted':'status-not-submitted'}">${isDone?'Сдано':'Не сдано'}</span>
+                        ${!isDone ? `<button class="btn-action" onclick="openWordModal(${d})">Сдать</button>` : ''}
+                    </div>
+                `;
+                repList.appendChild(div);
+            }
+        }
+
+        function addNewTopic() {
+            let date = document.getElementById('new-topic-date').value;
+            let name = document.getElementById('new-topic-name').value;
+            let style = document.getElementById('new-topic-style').value;
+            if(!date || !name.trim()) return alert("Заполните поля!");
+            topicsDB.push({ date, name, style });
+            localStorage.setItem('mhlor_topics', JSON.stringify(topicsDB));
+            document.getElementById('new-topic-name').value = "";
+            renderTopicsTab();
+        }
+
+        // Модальное Окно с проверкой правильности ответов
+        function openWordModal(dayNumber) {
+            activeReportDay = dayNumber;
+            let template = reportTemplates[dayNumber];
+            
+            // Если шаблона на этот день еще нет, создаем резервный
+            if(!template) {
+                template = {
+                    title: `«Ежедневный доклад за ${dayNumber} июня»`,
+                    answers: ["МХЛОР", "программа", "учащиеся", "июнь", "нормально"],
+                    html: (d) => `<h3>РАПОРТ ЗА ${d} ИЮНЯ</h3><p>Доклад по регламенту деятельности <select class="word-select-missing" id="ans0"><option value="">--</option><option value="МХЛОР">МХЛОР</option></select>. Учебная <select class="word-select-missing" id="ans1"><option value="">--</option><option value="программа">программа</option></select> идет штатно. Все <select class="word-select-missing" id="ans2"><option value="">--</option><option value="учащиеся">учащиеся</option></select> на местах. Месяц <select class="word-select-missing" id="ans3"><option value="">--</option><option value="июнь">июнь</option></select> радует результатами. Всё функционирует <select class="word-select-missing" id="ans4"><option value="">--</option><option value="нормально">нормально</option></select>.</p>`
+                };
+            }
+
+            document.getElementById('word-doc-title').innerText = `${template.title} - Microsoft Word`;
+            document.getElementById('word-page-content').innerHTML = template.html(dayNumber);
+            document.getElementById('word-modal').style.display = "flex";
+            
+            document.getElementById('word-submit-btn').onclick = function() {
+                let dropdowns = document.querySelectorAll('.word-select-missing');
+                let validationPass = true;
+
+                dropdowns.forEach((select, i) => {
+                    select.classList.remove('word-error');
+                    // Сверяем выбранное значение с массивом правильных ответов шаблона
+                    if(select.value !== template.answers[i]) {
+                        select.classList.add('word-error');
+                        validationPass = false;
+                    }
+                });
+
+                if(!validationPass) {
+                    alert("Директор отклонил доклад! В тексте содержатся фактические или грамматические ошибки. Проверьте выделенные поля.");
+                    return;
+                }
+
+                // Сдача успешна
+                if(!submittedReports.includes(activeReportDay)) {
+                    submittedReports.push(activeReportDay);
+                    localStorage.setItem('mhlor_submitted_reports', JSON.stringify(submittedReports));
+                }
+                closeWordModal();
+                renderTopicsTab();
+            };
+        }
+
+        function closeWordModal() {
+            document.getElementById('word-modal').style.display = "none";
+        }
+
+        // Расписание
+        function renderSchedule() {
+            const container = document.getElementById('schedule-container');
+            container.innerHTML = "";
+            const daysRu = { sun: "Воскресенье", mon: "Понедельник", tue: "Вторник", wed: "Среда", thu: "Четверг", fri: "Пятница", sat: "Суббота" };
+            const daysHe = { sun: "יום ראשון", mon: "יום שני", tue: "יום שלישי", wed: "יום רביעי", thu: "יום חמישי", fri: "יום שישי", sat: "יום שבת" };
+
+            Object.keys(scheduleDB).forEach(d => {
+                let div = document.createElement('div'); div.className = "day-section";
+                let html = `<div class="day-header">${daysRu[d]} / ${daysHe[d]} ${d==='sat'?'(Короткий день)':''}</div>`;
+                
+                scheduleDB[d].forEach((l, idx) => {
+                    let isWindow = (l.name === "——" && l.overrideType !== 'event');
+                    html += `<div class="lesson-row">
+                        <div class="lesson-num">${l.num}</div>
+                        <div class="lesson-time">${l.time}</div>
+                        <div class="room-container">
+                            ${!isWindow ? `<input type="text" class="room-input" value="${l.room}" onchange="updateRoom('${d}',${idx},this.value)">` : '<span class="room-input" style="background:#ccc;">—</span>'}
+                        </div>
+                        <div class="lesson-details">
+                            ${l.overrideType==='event' && l.eventName ? `<span style="color:var(--danger-red); font-weight:bold;">${l.eventName}</span>` : 
+                              (l.name === "——" ? `<span class="empty-window">Пустое окно / חלון פנוи</span>` : `<div><strong>${l.name}</strong><span class="class-badge">${l.class}</span></div>`)}
+                            
+                            <div class="teacher-inputs">
+                                ${l.overrideType==='bitul'?'<span class="status-text">ביטول שיעור</span>':''}
+                                ${l.overrideType==='machlif' && l.machlifName ?`<span class="status-text" style="color:var(--accent-orange)">Замена: ${l.machlifName}</span>`:''}
+                                <select onchange="handleScheduleAction('${d}',${idx},this.value)">
+                                    <option value="">Действие</option>
+                                    <option value="bitul" ${l.overrideType==='bitul'?'selected':''}>Отмена</option>
+                                    <option value="machlif" ${l.overrideType==='machlif'?'selected':''}>Замена</option>
+                                    <option value="event" ${l.overrideType==='event'?'selected':''}>Событие</option>
+                                    <option value="reset">Сброс</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                div.innerHTML = html; container.appendChild(div);
+            });
+        }
+
+        function updateRoom(d, idx, val) {
+            scheduleDB[d][idx].room = val;
+            localStorage.setItem('mhlor_schedule', JSON.stringify(scheduleDB));
+        }
+
+        function handleScheduleAction(d, idx, val) {
+            let l = scheduleDB[d][idx];
+            if(val === 'reset') { l.overrideType = ""; l.machlifName = ""; l.eventName = ""; }
+            else if(val === 'bitul') { l.overrideType = "bitul"; }
+            else if(val === 'machlif') { let p = prompt("Имя заменяющего преподавателя:"); if(p) { l.overrideType="machlif"; l.machlifName=p; } }
+            else if(val === 'event') { let e = prompt("Название школьного события:"); if(e) { l.overrideType="event"; l.eventName=e; } }
+            localStorage.setItem('mhlor_schedule', JSON.stringify(scheduleDB));
+            renderSchedule();
+        }
+
+        function exportData() {
+            let data = { grades: localStorage.getItem('mhlor_grades'), topics: localStorage.getItem('mhlor_topics'), schedule: localStorage.getItem('mhlor_schedule'), reports: localStorage.getItem('mhlor_submitted_reports') };
+            let a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
+            a.download = "mhlor_v3_perfect.json"; a.click();
+        }
+        function importData(input) {
+            let file = input.files[0]; if(!file) return;
+            let r = new FileReader(); r.onload = function(e) {
+                let p = JSON.parse(e.target.result);
+                if(p.grades) localStorage.setItem('mhlor_grades', p.grades);
+                if(p.topics) localStorage.setItem('mhlor_topics', p.topics);
+                if(p.schedule) localStorage.setItem('mhlor_schedule', p.schedule);
+                if(p.reports) localStorage.setItem('mhlor_submitted_reports', p.reports);
+                location.reload();
+            }; r.readAsText(file);
+        }
+
+        // Старт системы
+        let currentToday = new Date();
+        document.getElementById('grade-date-select').value = `${currentToday.getFullYear()}-${(currentToday.getMonth()+1).toString().padStart(2,'0')}-${currentToday.getDate().toString().padStart(2,'0')}`;
+        document.getElementById('new-topic-date').value = document.getElementById('grade-date-select').value;
+        renderGrades();
+    </script>
+</body>
+</html>
