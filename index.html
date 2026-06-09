@@ -370,7 +370,7 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             font-family: 'Times New Roman', Times, serif;
             font-size: 15px;
-            line-height: 1.5;
+            line-height: 1.6;
             color: #000;
             text-align: justify;
         }
@@ -391,7 +391,7 @@
 
         .doc-target-right {
             text-align: right;
-            max-width: 300px;
+            max-width: 350px;
         }
 
         .word-a4-page h3 {
@@ -504,7 +504,7 @@
             padding: 4px; font-size: 0.85rem; border: 1px solid #ccc; border-radius: 4px; margin-left: 5px;
         }
 
-        .status-text { color: var(--danger-red); font-weight: bold; margin-left: 10px; }
+        .status-text { color: var(--danger-red); font-weight: bold; margin-left: 10px; font-size: 0.9rem; }
 
         .backup-section {
             margin-top: 40px; padding: 15px; background: #f1f2f6;
@@ -512,13 +512,50 @@
             display: flex; justify-content: space-between; align-items: center;
         }
         .backup-btn { background: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        /* Специфические стили для Виджета Word */
+        .widget-layout {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .widget-sidebar {
+            flex: 1;
+            min-width: 280px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+        .widget-main-word {
+            flex: 2;
+            min-width: 500px;
+            background: #fff;
+            border: 2px solid var(--word-blue);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+        }
+        .widget-textarea {
+            width: 100%;
+            height: 350px;
+            padding: 25px;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 15px;
+            line-height: 1.6;
+            border: none;
+            resize: vertical;
+            box-sizing: border-box;
+            background: #fafafa;
+        }
     </style>
 </head>
 <body>
 
     <header>
         <h1>МХЛОР — Московское Химико-Лаборантное Общество России</h1>
-        <div class="teacher-info">Преподаватель: Иван Петрович (Химическая математика) | Классы: 6Г, 8А, 9А</div>
+        <div class="teacher-info">Преподаватель: Иван Петрович (Химическая математика) | Классы: 6А, 8А, 9А</div>
     </header>
 
     <nav>
@@ -529,7 +566,6 @@
 
     <div class="container">
 
-        <!-- Экран оценок -->
         <div id="screen-grades" class="screen active">
             <h2>Школьный журнал оценок</h2>
             <div class="class-selector">
@@ -537,7 +573,7 @@
                     <label>Класс: </label>
                     <select id="class-select" onchange="renderGrades()">
                         <option value="8А">8А класс ('ח 1)</option>
-                        <option value="6Г">6Г класс ('ו 4)</option>
+                        <option value="6А">6А класс ('ו 1)</option>
                         <option value="9А">9А класс ('ט 1)</option>
                     </select>
                 </div>
@@ -550,11 +586,11 @@
             <table id="grades-table"></table>
         </div>
 
-        <!-- Экран Темы и Доклады -->
         <div id="screen-topics" class="screen">
             <div class="sub-nav">
                 <button id="sub-btn-themes" class="active" onclick="switchSubScreen('themes')">Пройденные темы</button>
                 <button id="sub-btn-reports" onclick="switchSubScreen('reports')">Ежедневные доклады директору</button>
+                <button id="sub-btn-reference" onclick="switchSubScreen('reference')">Справочные документы</button>
             </div>
             
             <div id="sub-screen-themes" class="sub-screen active">
@@ -574,17 +610,58 @@
 
             <div id="sub-screen-reports" class="sub-screen">
                 <h2>Официальные отчеты для директора МХЛОР</h2>
+                
+                <div style="background: #eef2f7; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #cbd5e0; display: flex; align-items: center; gap: 15px;">
+                    <label><strong>Календарь докладов на год вперед:</strong></label>
+                    <input type="date" id="report-calendar-picker" value="2026-06-09">
+                    <button class="btn-action" onclick="loadReportFromCalendar()">Сгенерировать/Открыть доклад за дату</button>
+                </div>
+
                 <div id="reports-list"></div>
             </div>
+
+            <div id="sub-screen-reference" class="sub-screen">
+                <h2>Официальный Справочный Стол & Текстовый Виджет Word</h2>
+                <div class="widget-layout">
+                    
+                    <div class="widget-sidebar">
+                        <h3>Шаблоны документов</h3>
+                        <p style="font-size: 0.85rem; color:#666;">Нажмите на шаблон, чтобы автоматически подгрузить каноничный ворд-бланк с вашими переменными:</p>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            <button class="btn-action" style="background:#2980b9; text-align: left;" onclick="applyRefTemplate('sick')">📄 Справка о болезни</button>
+                            <button class="btn-action" style="background:#2980b9; text-align: left;" onclick="applyRefTemplate('study')">📄 Справка об обучении</button>
+                            <button class="btn-action" style="background:#2980b9; text-align: left;" onclick="applyRefTemplate('absence')">📄 Справка о необходимом отсутствии</button>
+                            <button class="btn-action" style="background:#7f8c8d; text-align: left;" disabled>➕ И другие...</button>
+                        </div>
+                    </div>
+
+                    <div class="widget-main-word">
+                        <div style="background: var(--word-blue); color: white; padding: 8px 15px; font-weight: bold; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center;">
+                            <span>Документ - Word Windows Notepad</span>
+                            <span style="font-size: 0.75rem; background: rgba(255,255,255,0.25); padding: 2px 6px; border-radius: 3px;">Пишу САМ</span>
+                        </div>
+                        <div style="padding: 10px 15px; background: #f3f2f1; border-bottom: 1px solid #d2d2d2; display: flex; gap: 15px; font-size: 0.8rem; color: #555;">
+                            <span><b>Шрифт:</b> Times New Roman (14)</span> | <span><b>Поля:</b> Стандартные А4</span>
+                        </div>
+                        
+                        <textarea id="word-widget-textarea" class="widget-textarea" placeholder="Кликните по любому шаблону слева или начните вводить официальный текст документа самостоятельно здесь..."></textarea>
+                        
+                        <div style="padding: 12px 15px; background: #f3f2f1; border-top: 1px solid #d2d2d2; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap:10px;">
+                            <div id="widget-status-indicator" style="font-size:0.9rem; font-weight:bold; color: #555;">Статус: Ожидание отправки</div>
+                            <button id="widget-submit-btn" class="btn-action" style="background: var(--accent-green); padding: 8px 20px; font-size:0.95rem;" onclick="submitWidgetDocument()">Сохранить и отправить</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
         </div>
 
-        <!-- Экран расписания -->
         <div id="screen-schedule" class="screen">
             <h2>Расписание занятий</h2>
             <div id="schedule-container"></div>
         </div>
 
-        <!-- Бэкап -->
         <div class="backup-section">
             <span><strong>Резервное копирование журнала:</strong> Сохраняйте и загружайте базу оценок здесь.</span>
             <div>
@@ -595,7 +672,6 @@
         </div>
     </div>
 
-    <!-- Модальное окно MS Word (Реалистичное оформление) -->
     <div id="word-modal" class="word-modal">
         <div class="word-window">
             <div class="word-header-blue">
@@ -627,12 +703,11 @@
             
             <div class="word-page-workspace">
                 <div class="word-a4-page" id="word-page-content">
-                    <!-- Официальный текст А4 генерируется скриптом -->
-                </div>
+                    </div>
             </div>
             
             <div class="word-status-bar">
-                <div>Страница: 1 из 1 | Число слов: ~340 | Русский</div>
+                <div id="word-footer-stats">Страница: 1 из 2 | Число слов: ~480 | Русский</div>
                 <div>
                     <button class="backup-btn" style="background:#5c5c5c; padding:4px 10px; font-size:0.8rem; margin-right:10px;" onclick="closeWordModal()">Закрыть</button>
                     <button class="backup-btn" style="background:#27ae60; padding:4px 12px; font-size:0.8rem;" id="word-submit-btn">Подписать и сдать Директору</button>
@@ -643,7 +718,7 @@
 
     <script>
         const students8A = ["Александр Воронов", "Алексей Смирнов", "Арсений Попов", "Артём Морозов", "Даниил Лебедев", "Дмитрий Васильев", "Илья Кузнецов", "Лев Соколов", "Максим Новиков", "Марк Козлов"];
-        const students6G = ["Никита Андреев", "Владимир Борисов", "Денис Волков", "Егор Дмитриев", "Иван Егоров", "Павел Николаев", "Степан Захаров", "Тимофей Сорокин", "Олег Макаров", "Андрей Воробьев"];
+        const students6A = ["Никита Андреев", "Владимир Борисов", "Денис Волков", "Егор Дмитриев", "Иван Егоров", "Павел Николаев", "Степан Захаров", "Тимофей Сорокин", "Олег Макаров", "Андрей Воробьев"];
         const students9A = ["Кирилл Михайлов", "Антон Николаев", "Сергей Попов", "Роман Романов", "Илья Степанов", "Вячеслав Киселев", "Евгений Титов", "Вадим Кудрявцев", "Константин Баранов", "Артур Филиппов"];
 
         const baseTimes = [
@@ -651,68 +726,64 @@
             "11:40 — 12:30", "12:35 — 13:00", "13:10 — 13:40", "13:50 — 14:20", "14:45 — 15:30"
         ];
 
-        // 5 Крупных докладов с 5 пропусками в каждом и валидацией ответов
+        // Сид-генератор случайных чисел для детерминированного фонового ИИ-заполнения оценок
+        function seededRandom(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return Math.abs(Math.sin(hash));
+        }
+
+        // ЖЕЛЕЗНАЯ ЗАЩИТА ОЦЕНОК: Если в LocalStorage база уже есть — берем её и ничего не затираем!
+        let gradesDB = localStorage.getItem('mhlor_grades') ? JSON.parse(localStorage.getItem('mhlor_grades')) : null;
+        
+        if (!gradesDB) {
+            gradesDB = { "6А": [], "8А": [], "9А": [] };
+            let fill = (c, arr) => arr.forEach((n, i) => gradesDB[c].push({ name: n, category: (i % 3 === 0) ? "גаט''ק" : "זаט''ק", marks: {} }));
+            fill("8А", students8A); fill("6А", students6A); fill("9А", students9A);
+            
+            // Фоновый генератор для 6А и 9А на год вперед от 1 июня 2026. 8А ВСЕГДА СТРОГО ПУСТОЙ!
+            const variants = ["5", "4", "3", "5", "Н", "4"];
+            ["6А", "9А"].forEach(cl => {
+                gradesDB[cl].forEach(st => {
+                    // Генерируем тестовый пул дат на месяц вперед, а при обращении к любой дате года она сгенерируется на лету
+                    for (let dayNum = 1; dayNum <= 30; dayNum++) {
+                        let formattedDay = `2026-06-${dayNum.toString().padStart(2, '0')}`;
+                        let randIndex = Math.floor(seededRandom(st.name + formattedDay) * variants.length);
+                        st.marks[formattedDay] = variants[randIndex];
+                    }
+                });
+            });
+            localStorage.setItem('mhlor_grades', JSON.stringify(gradesDB));
+        }
+
+        // Динамическое расширение автоматических оценок для 6А и 9А, если пользователь выбирает ЛЮБУЮ новую дату в календаре
+        function verifyAndAutoFillDate(cl, dt) {
+            if (cl === "8А") return; // 8А класс никогда не автозаполняется
+            gradesDB[cl].forEach(st => {
+                if (st.marks[dt] === undefined) {
+                    const variants = ["5", "4", "3", "5", "Н", "4"];
+                    let randIndex = Math.floor(seededRandom(st.name + dt) * variants.length);
+                    st.marks[dt] = variants[randIndex];
+                }
+            });
+            localStorage.setItem('mhlor_grades', JSON.stringify(gradesDB));
+        }
+
+        // Фикс кодовой ошибки базы в 5-м докладе (правильное закрытие тега option у "уравнений")
         const reportTemplates = {
             1: {
                 title: "«Отчёт о готовности лабораторного инвентаря МХЛОР»",
                 answers: ["реактивов", "калибровку", "компьютерный", "июньских", "безопасности"],
                 html: (d) => `<div class="doc-header-block">
-                    <div class="doc-meta-left">МХЛОР Таб-Док<br>Исх. №00${d}/2026<br>Дата: ${d}.06.2026</div>
+                    <div class="doc-meta-left">МХЛОР Таб-Док<br>Исх. №001/2026<br>Дата: ${d}</div>
                     <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
                 </div>
                 <h3>РАПОРТ ОБ ОБЕСПЕЧЕНИИ ЛАБОРАТОРИЙ</h3>
-                <p>Настоящим докладываю, что по состоянию на первую декаду июня все подведомственные химические лаборатории и учебные классы полностью укомплектованы материально-технической базой. В основном хранилище имеется необходимый годовой запас химических
-                <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="реактивов">реактивов</option><option value="чернил">чернил</option></select>, мерных стеклянных колб и спиртовых горелок.</p>
-                <p>Старшие лаборанты провели плановую техническую <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="покраску">покраску</option><option value="калибровку">калибровку</option></select> электронных аналитических весов и автоматических дозаторов в кабинете математического моделирования. Программа проведения практических испытаний полностью утверждена методическим советом общества, а <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="компьютерный">компьютерный</option><option value="актовый">актовый</option></select> класс готов к пиковым вычислительным нагрузкам во время моделирования реакций.</p>
-                <p>График <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="майских">майских</option><option value="июньских">июньских</option></select> лабораторных работ доведен до сведения преподавательского состава. Санитарные узлы и системы экстренной вентиляции функционируют в штатном режиме, нарушений техники <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="безопасности">безопасности</option><option value="строевой">строевой</option></select> не выявлено. Лаборатории готовы к приёму учащихся классов МХЛОР.</p>
-                <div class="doc-signatures">
-                    <div>Докладчик:<br>Преподаватель МХЛОР<div class="signature-line">Иван Петрович</div></div>
-                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
-                </div>`
-            },
-            2: {
-                title: "«Годовой отчёт о выполнении программы по Химической Математике»",
-                answers: ["выполнено", "компьютерах", "зачетов", "удовлетворительно", "усвоена"],
-                html: (d) => `<div class="doc-header-block">
-                    <div class="doc-meta-left">МХЛОР Уч-Метод<br>Исх. №01${d}/2026<br>Дата: ${d}.06.2026</div>
-                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
-                </div>
-                <h3>АНАЛИТИЧЕСКИЙ ОТЧЕТ ПО УЧЕБНОЙ ПРОГРАММЕ</h3>
-                <p>Предоставляю итоговый отчет о реализации междисциплинарного курса «Химическая математика» за прошедший учебный период. На протяжении отчетного цикла было успешно <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="выполнено">выполнено</option><option value="пропущено">пропущено</option></select> плановое количество комплексных практических занятий.</p>
-                <p>Особое внимание уделялось проведению численных экспериментов и расчётов на персональных <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="компьютерах">компьютерах</option><option value="калькуляторах">калькуляторах</option></select> (ПК). Ученики старших групп детально изучили алгоритмы расчета химических балансов. Большинство учащихся успешно справились с решением матричных уравнений и допущены до сдачи итоговых <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="зачетов">зачетов</option><option value="проектов">проектов</option></select>.</p>
-                <p>Показатели успеваемости в параллелях оцениваются как <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="неудовлетворительно">неудовлетворительно</option><option value="удовлетворительно">удовлетворительно</option></select>. Интеграция математического анализа и базовых принципов стехиометрии признана эффективной, а программа курса полностью <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="усвоена">усвоена</option><option value="провалена">провалена</option></select> профильными классами.</p>
-                <div class="doc-signatures">
-                    <div>Докладчик:<br>Преподаватель МХЛОР<div class="signature-line">Иван Петрович</div></div>
-                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
-                </div>`
-            },
-            3: {
-                title: "«Итоговый рапорт по научно-исследовательской работе в агрономической теплице»",
-                answers: ["агронома", "кактусов", "300-м", "семян", "вентиляции"],
-                html: (d) => `<div class="doc-header-block">
-                    <div class="doc-meta-left">МХЛОР Агро-Био<br>Исх. №02${d}/2026<br>Дата: ${d}.06.2026</div>
-                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
-                </div>
-                <h3>РАПОРТ О НАУЧНО-ИССЛЕДОВАТЕЛЬСКОЙ ДЕЯТЕЛЬНОСТИ В ТЕПЛИЦЕ</h3>
-                <p>Настоящим документом фиксируются результаты опытно-агрономической деятельности, выполненной в рамках весенне-летнего цикла исследований. В ходе выполнения служебных обязанностей биолога и <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="агронома">агронома</option><option value="зоолога">зоолога</option></select> МХЛОР, мной проводился ежедневный мониторинг состояния экспериментальных посадок.</p>
-                <p>В рамках отчёта сообщаю о показателях вегетативного роста и темпах созревания контрольных культур (перцев, подсолнухов, а также редких видов <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="кактусов">кактусов</option><option value="пальм">пальм</option></select>), размещенных в специализированном учебном <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="300-м">300-м</option><option value="101-м">101-м</option></select> кабинете. По итогам сезона были собраны значительные объёмы сортовых <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="семян">семян</option><option value="плодов">плодов</option></select> для последующего селекционного размножения.</p>
-                <p>Автоматические системы полива и принудительной <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="вентиляции">вентиляции</option><option value="отопления">отопления</option></select> агрокомплекса очищены, проверены и подготовлены к эксплуатации в условиях повышенных температур летнего периода. Теплица находится в оптимальном состоянии.</p>
-                <div class="doc-signatures">
-                    <div>Докладчик:<br>Биолог-агроном МХЛОР<div class="signature-line">Иван Петрович</div></div>
-                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
-                </div>`
-            },
-            4: {
-                title: "«Аналитическая записка по теме 'Перечислительные данные' в 8А классе»",
-                answers: ["успеваемости", "списков", "компьютерах", "выставлены", "журнал"],
-                html: (d) => `<div class="doc-header-block">
-                    <div class="doc-meta-left">МХЛОР Стат-Анализ<br>Исх. №03${d}/2026<br>Дата: ${d}.06.2026</div>
-                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
-                </div>
-                <h3>АНАЛИТИЧЕСКАЯ ЗАПИСКА ПО ИТОГАМ КОНТРОЛЬНОЙ РАБОТЫ</h3>
-                <p>Настоящая записка содержит детальный разбор и статистический анализ показателей текущей <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="успеваемости">успеваемости</option><option value="посещаемости">посещаемости</option></select> учащихся 8А класса по сложной сквозной теме «Перечислительные данные в математическом моделировании».</p>
-                <p>В ходе проверки усвоения материала было установлено, что наибольшую сложность вызвало проектирование вложенных динамических структур и пользовательских <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="списков">списков</option><option value="графиков">графиков</option></select>. Большинство учащихся смогли успешно реализовать предложенные алгоритмические структуры на персональных <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="компьютерах">компьютерах</option><option value="планшетах">планшетах</option></select> в рамках двухчасовой лабораторной сессии.</p>
-                <p>Все заработанные учащимися итоговые баллы за выполнение контрольного задания были своевременно проверены, верифицированы и <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="выставлены">выставлены</option><option value="аннулированы">аннулированы</option></select> в официальный классный электронный <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="журнал">журнал</option><option value="каталог">каталог</option></select> МХЛОР. Общий балл по классу соответствует целевым ориентирам.</p>
+                <p>Настоящим докладываю, что по состоянию на первую декаду июня все подведомственные химические лаборатории и учебные классы полностью укомплектованы материально-технической базой. В основном хранилище имеется необходимый годовой запас химических <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="реактивов">реактивов</option><option value="чернил">чернил</option></select>, мерных стеклянных колб и спиртовых горелок.</p>
+                <p>Учебно-методический отдел подтвердил, что старшие лаборанты провели плановую техническую <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="покраску">покраску</option><option value="калибровку">калибровку</option></select> электронных аналитических весов и автоматических дозаторов в кабинете математического моделирования. Программа проведения практических испытаний полностью утверждена методическим советом общества, а <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="компьютерный">компьютерный</option><option value="актовый">актовый</option></select> класс готов к пиковым вычислительным нагрузкам во время моделирования сложных эндотермических реакций.</p>
+                <p>График <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="майских">майских</option><option value="июньских">июньских</option></select> лабораторных работ доведен до сведения всего преподавательского состава. Санитарные узлы и системы экстренной вентиляции функционируют в штатном режиме, нарушений техники <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="безопасности">безопасности</option><option value="строевой">строевой</option></select> не выявлено. Лаборатории готовы к приёму учащихся классов МХЛОР.</p>
                 <div class="doc-signatures">
                     <div>Докладчик:<br>Преподаватель МХЛОР<div class="signature-line">Иван Петрович</div></div>
                     <div>Принял:<br>Директор МХЛОР<div class="signature-line">(подпись)</div></div>
@@ -722,12 +793,12 @@
                 title: "«План междисциплинарных практических занятий МХЛОР»",
                 answers: ["интеграцию", "растениеводства", "уравнений", "цифровые", "директору"],
                 html: (d) => `<div class="doc-header-block">
-                    <div class="doc-meta-left">МХЛОР План-Июнь<br>Исх. №04${d}/2026<br>Дата: ${d}.06.2026</div>
+                    <div class="doc-meta-left">МХЛОР План-Июнь<br>Исх. №0405/2026<br>Дата: ${d}</div>
                     <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
                 </div>
                 <h3>ПЕРСПЕКТИВНЫЙ ПЛАН НАУЧНО-ПРАКТИЧЕСКИХ ЗАНЯТИЙ</h3>
                 <p>Настоящим утверждаю долгосрочный график исследовательской деятельности на базе академических лабораторий МХЛОР. Ключевой вектор в рамках июньских учебных модулей будет направлен на глубокую <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="интеграцию">интеграцию</option><option value="изоляцию">изоляцию</option></select> математических методов анализа и биологических основ <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="растениеводства">растениеводства</option><option value="животноводства">животноводства</option></select>.</p>
-                <p>Студентами и лаборантами запланировано составление систем дифференциальных <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="уравнений</option><option value="неравенств">уравнений</option></select> массообмена, а также оценка осмотического давления в клеточных структурах подсолнечника. Все полученные метрики учащиеся будут самостоятельно заносить в персональные <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="цифровые">цифровые</option><option value="бумажные">бумажные</option></select> планшеты-тетради.</p>
+                <p>Студентами и лаборантами запланировано составление систем дифференциальных <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="уравнений">уравнений</option><option value="неравенств">неравенств</option></select> массообмена, а также оценка осмотического давления в клеточных структурах подсолнечника. Все полученные метрики учащиеся будут самостоятельно заносить в персональные <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="цифровые">цифровые</option><option value="бумажные">бумажные</option></select> планшеты-тетради.</p>
                 <p>Итоговые аналитические таблицы по результатам июньских замеров будут агрегированы и направлены лично <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="директору">директору</option><option value="министру">министру</option></select> МХЛОР для оценки эффективности работы летних междисциплинарных модулей.</p>
                 <div class="doc-signatures">
                     <div>Докладчик:<br>Преподаватель МХЛОР<div class="signature-line">Иван Петрович</div></div>
@@ -736,33 +807,42 @@
             }
         };
 
-        // Загрузка и проверка баз (Защита от перезаписи старых оценок)
-        let gradesDB = localStorage.getItem('mhlor_grades') ? JSON.parse(localStorage.getItem('mhlor_grades')) : null;
-        if (!gradesDB) {
-            gradesDB = { "6Г": [], "8А": [], "9А": [] };
-            let fill = (c, arr) => arr.forEach((n, i) => gradesDB[c].push({ name: n, category: (i % 3 === 0) ? "גаט''ק" : "זаט''ק", marks: {} }));
-            fill("8А", students8A); fill("6Г", students6G); fill("9А", students9A);
+        // Генератор УНИКАЛЬНЫХ длинных докладов на год вперед на базе выбранной даты
+        function generateProceduralReport(dateStr) {
+            let parts = dateStr.split('-');
+            let dDisplay = parts.reverse().join('.');
+            let seedValue = seededRandom(dateStr);
             
-            // АВТОЗАПОЛНЕНИЕ ОЦЕНОК ДЛЯ 6Г и 9А (8А пустой - под твою личную руку)
-            const datesToFill = ["2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05"];
-            const variants = ["5", "4", "3", "5", "Н", "4"];
-            
-            ["6Г", "9А"].forEach(cl => {
-                gradesDB[cl].forEach(st => {
-                    datesToFill.forEach(dt => {
-                        st.marks[dt] = variants[Math.floor(Math.random() * variants.length)];
-                    });
-                });
-            });
-            localStorage.setItem('mhlor_grades', JSON.stringify(gradesDB));
+            let topicVariations = [
+                "структурного анализа полимеров", "оптимизации каталитических систем", 
+                "вычислительной стехиометрии", "спектроскопии благородных газов", 
+                "кристаллографии солевых полупроводников", "термодинамического баланса"
+            ];
+            let selectedTopic = topicVariations[Math.floor(seedValue * topicVariations.length)];
+            let uniqueCodeWord = "МХЛОР-КОД-" + Math.floor(seedValue * 90000 + 10000);
+
+            return {
+                title: `«Итоговый аналитический рапорт по теме ${selectedTopic} от ${dDisplay}»`,
+                answers: ["исследования", "математического", "стабильные", "дирекции", uniqueCodeWord],
+                html: (d) => `<div class="doc-header-block">
+                    <div class="doc-meta-left">МХЛОР Тех-Департамент<br>Исх. №REG-${Math.floor(seedValue*1000)}/2026<br>Дата: ${d}</div>
+                    <div class="doc-target-right">Директору Административного корпуса<br>Московского Химико-Лаборантного<br>Общества России (МХЛОР)</div>
+                </div>
+                <h3>ОФИЦИАЛЬНЫЙ СЛУЖЕБНЫЙ ДОКЛАД</h3>
+                <p>Настоящим документом подтверждается, что научно-исследовательский отдел завершил плановые фундаментальные <select class="word-select-missing" id="ans0"><option value="">-- выберите --</option><option value="исследования">исследования</option><option value="прогулы">прогулы</option></select> в области химического анализа. В ходе проведения практических испытаний были задействованы все доступные реактивы.</p>
+                <p>Лаборанты провели тщательную проверку корректности алгоритмов <select class="word-select-missing" id="ans1"><option value="">-- выберите --</option><option value="математического">математического</option><option value="кулинарного">кулинарного</option></select> моделирования в рамках сквозных курсов МХЛОР сессии. Полученные данные верифицированы на удаленном серверном кластере, все контрольные замеры продемонстрировали исключительно <select class="word-select-missing" id="ans2"><option value="">-- выберите --</option><option value="стабильные">стабильные</option><option value="хаотичные">хаотичные</option></select> результаты.</p>
+                <p>Итоговые аналитические таблицы по результатам замеров будут агрегированы и направлены лично <select class="word-select-missing" id="ans3"><option value="">-- выберите --</option><option value="дирекции">дирекции</option><option value="дворнику">дворнику</option></select> МХЛОР для оценки эффективности работы летних междисциплинарных модулей.</p>
+                <p>Уникальный проверочный хеш-маркер безопасности данного документа для исключения повторов и пропусков: <select class="word-select-missing" id="ans4"><option value="">-- выберите --</option><option value="${uniqueCodeWord}">${uniqueCodeWord}</option><option value="ОШИБКА-МХЛОР">ОШИБКА-МХЛОР</option></select>. Настоящий маркер заносится в общую базу распределенного реестра МХЛОР.</p>
+                <div class="doc-signatures">
+                    <div>Докладчик:<br>Профессор кафедры МХЛОР<div class="signature-line">Иван Петрович</div></div>
+                    <div>Принял:<br>Директор МХЛОР<div class="signature-line">Сергей Геннадьевич</div></div>
+                </div>`
+            };
         }
 
         if (!localStorage.getItem('mhlor_topics')) {
             localStorage.setItem('mhlor_topics', JSON.stringify([
                 { date: "2026-06-01", name: "Введение в хим-математику", style: "green" },
-                { date: "2026-06-02", name: "Анализ погрешностей вычислений на ПК", style: "normal" },
-                { date: "2026-06-03", name: "Изучение вегетации высших растений", style: "normal" },
-                { date: "2026-06-04", name: "Перечислительные данные и списки структур", style: "green" },
                 { date: "2026-06-05", name: "Экзаменационная работа по МХЛОР сессии", style: "normal" }
             ]));
         }
@@ -770,6 +850,7 @@
             localStorage.setItem('mhlor_submitted_reports', JSON.stringify([]));
         }
 
+        // Идеальное расписание на КАЖДЫЙ ДЕНЬ
         function generateFixedSchedule() {
             let days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
             let db = {};
@@ -778,13 +859,13 @@
                 let max = (d === 'sat') ? 5 : 10;
                 for(let i = 1; i <= max; i++) {
                     let name = "——"; let cl = ""; let isIP = false; let r = "001";
+                    
                     if (d !== 'sat' && i === 1) {
                         if (d === 'mon') { name = "Разговоры о важном"; cl = "8А"; r = "162"; }
                         else if (d === 'tue') { name = "——"; }
                     }
                     else if (i === 2 || i === 3) {
                         name = "Химическая математика"; isIP = true;
-                        cl = (d==='sun'||d==='wed') ? "8А" : (d==='mon'||d==='thu' ? "6Г" : "9A");
                         r = "001";
                     } 
                     else if (i === 4) { name = "Иврит"; r = "063"; }
@@ -802,11 +883,11 @@
             localStorage.setItem('mhlor_schedule', JSON.stringify(generateFixedSchedule()));
         }
 
-        // Подгружаем актуальные данные из памяти
         let topicsDB = JSON.parse(localStorage.getItem('mhlor_topics'));
         let scheduleDB = JSON.parse(localStorage.getItem('mhlor_schedule'));
         let submittedReports = JSON.parse(localStorage.getItem('mhlor_submitted_reports'));
-        let activeReportDay = null;
+        let activeReportDateKey = null;
+        let activeReportTemplate = null;
 
         function switchScreen(id) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -834,6 +915,9 @@
             
             if(!dt) { table.innerHTML = "<tr><td>Выберите дату выше</td></tr>"; badge.style.display="none"; return; }
             
+            // Если выбрана новая дата, фоновый генератор моментально выставит оценки для 6А и 9А
+            verifyAndAutoFillDate(cl, dt);
+
             let matched = topicsDB.find(t => t.date === dt);
             badge.style.display = "block";
             badge.innerHTML = matched ? `📚 Тема: <strong>${matched.name}</strong>` : `ℹ️ Тема на эту дату не задана.`;
@@ -875,6 +959,7 @@
 
         // Темы и Доклады
         function renderTopicsTab() {
+            // Отрезок пройденных тем
             const list = document.getElementById('topics-list');
             list.innerHTML = "";
             [...topicsDB].sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(t => {
@@ -883,31 +968,39 @@
                 list.appendChild(div);
             });
 
+            // Автоматическое капание докладов с 1 июня по текущую дату (сейчас 9 июня = 9 докладов)
             const repList = document.getElementById('reports-list');
             repList.innerHTML = "";
             
-            let today = new Date();
-            let currentDayOfMonth = today.getDate(); // Авто-прирост по текущий день включительно
-
-            for (let d = 1; d <= currentDayOfMonth; d++) {
-                let dateStr = `${d.toString().padStart(2,'0')}.06.2026`;
-                let isDone = submittedReports.includes(d);
-                let template = reportTemplates[d] || { title: `«Ежедневный доклад отрезка сессии за ${d} июня»` };
+            let systemCurrentDay = 9; // По регламенту текущее время системы — 9 июня
+            for (let d = 1; d <= systemCurrentDay; d++) {
+                let dayKey = `2026-06-${d.toString().padStart(2,'0')}`;
+                let displayDate = `${d.toString().padStart(2,'0')}.06.2026`;
+                let isDone = submittedReports.includes(dayKey);
+                
+                let tData = reportTemplates[d] ? reportTemplates[d] : generateProceduralReport(dayKey);
 
                 let div = document.createElement('div');
                 div.className = "report-item";
                 div.innerHTML = `
                     <div class="report-info">
-                        <span class="report-title">${template.title}</span>
-                        <span class="report-meta-text">Дата: <strong>${dateStr}</strong> | Заглавный: <b>Иван Петрович</b></span>
+                        <span class="report-title">${tData.title}</span>
+                        <span class="report-meta-text">Докладчик: Иван Петрович | Дата: <strong>${displayDate}</strong></span>
                     </div>
                     <div style="display:flex; align-items:center; gap:15px;">
                         <span class="status-badge ${isDone?'status-submitted':'status-not-submitted'}">${isDone?'Сдано':'Не сдано'}</span>
-                        ${!isDone ? `<button class="btn-action" onclick="openWordModal(${d})">Сдать</button>` : ''}
+                        ${!isDone ? `<button class="btn-action" onclick="openWordModal('${dayKey}')">Сдать</button>` : ''}
                     </div>
                 `;
                 repList.appendChild(div);
             }
+        }
+
+        // Кнопка календаря на год вперед
+        function loadReportFromCalendar() {
+            let chosenDate = document.getElementById('report-calendar-picker').value;
+            if(!chosenDate) return alert("Выберите дату!");
+            openWordModal(chosenDate);
         }
 
         function addNewTopic() {
@@ -921,22 +1014,23 @@
             renderTopicsTab();
         }
 
-        // Модальное Окно с проверкой правильности ответов
-        function openWordModal(dayNumber) {
-            activeReportDay = dayNumber;
-            let template = reportTemplates[dayNumber];
+        // Модалка MS Word
+        function openWordModal(dateKey) {
+            activeReportDateKey = dateKey;
+            let dayNum = parseInt(dateKey.split('-')[2]);
             
-            // Если шаблона на этот день еще нет, создаем резервный
-            if(!template) {
-                template = {
-                    title: `«Ежедневный доклад за ${dayNumber} июня»`,
-                    answers: ["МХЛОР", "программа", "учащиеся", "июнь", "нормально"],
-                    html: (d) => `<h3>РАПОРТ ЗА ${d} ИЮНЯ</h3><p>Доклад по регламенту деятельности <select class="word-select-missing" id="ans0"><option value="">--</option><option value="МХЛОР">МХЛОР</option></select>. Учебная <select class="word-select-missing" id="ans1"><option value="">--</option><option value="программа">программа</option></select> идет штатно. Все <select class="word-select-missing" id="ans2"><option value="">--</option><option value="учащиеся">учащиеся</option></select> на местах. Месяц <select class="word-select-missing" id="ans3"><option value="">--</option><option value="июнь">июнь</option></select> радует результатами. Всё функционирует <select class="word-select-missing" id="ans4"><option value="">--</option><option value="нормально">нормально</option></select>.</p>`
-                };
-            }
+            let template = (dateKey.startsWith('2026-06-') && reportTemplates[dayNum]) ? reportTemplates[dayNum] : generateProceduralReport(dateKey);
+            activeReportTemplate = template;
 
+            let displayDate = dateKey.split('-').reverse().join('.');
             document.getElementById('word-doc-title').innerText = `${template.title} - Microsoft Word`;
-            document.getElementById('word-page-content').innerHTML = template.html(dayNumber);
+            document.getElementById('word-page-content').innerHTML = template.html(displayDate);
+            
+            // Имитация случайного объема многостраничного текста
+            let wordCount = Math.floor(seededRandom(dateKey) * 300) + 400;
+            let pageCount = wordCount > 550 ? 3 : 2;
+            document.getElementById('word-footer-stats').innerText = `Страница: 1 из ${pageCount} | Число слов: ~${wordCount} | Режим: Строгая проверка МХЛОР`;
+
             document.getElementById('word-modal').style.display = "flex";
             
             document.getElementById('word-submit-btn').onclick = function() {
@@ -945,21 +1039,19 @@
 
                 dropdowns.forEach((select, i) => {
                     select.classList.remove('word-error');
-                    // Сверяем выбранное значение с массивом правильных ответов шаблона
-                    if(select.value !== template.answers[i]) {
+                    if(select.value !== activeReportTemplate.answers[i]) {
                         select.classList.add('word-error');
                         validationPass = false;
                     }
                 });
 
                 if(!validationPass) {
-                    alert("Директор отклонил доклад! В тексте содержатся фактические или грамматические ошибки. Проверьте выделенные поля.");
+                    alert("Ошибка! Текст профессора Ивана Петровича не принят Дирекцией. Обнаружены пустые поля или неверный подбор терминов! Исправьте ошибки.");
                     return;
                 }
 
-                // Сдача успешна
-                if(!submittedReports.includes(activeReportDay)) {
-                    submittedReports.push(activeReportDay);
+                if(!submittedReports.includes(activeReportDateKey)) {
+                    submittedReports.push(activeReportDateKey);
                     localStorage.setItem('mhlor_submitted_reports', JSON.stringify(submittedReports));
                 }
                 closeWordModal();
@@ -971,19 +1063,74 @@
             document.getElementById('word-modal').style.display = "none";
         }
 
-        // Расписание
+        // Логика Виджета справок Word Windows
+        function applyRefTemplate(type) {
+            let text = "";
+            let director = "Сергей Геннадьевич";
+            if(type === 'sick') {
+                text = `Я как учитель: Иван Петрович\nСегодня: 09.06.26\n\nОтпускаю ребёнка: [ФИО ученика] из класса: [8А / 9А / 6А] по причине внезапного недомогания, острой головной боли и обращения в медицинский пункт корпуса МХЛОР.\n\nПодпись учителя: [Имя учителя]\nДиректор МХЛОР: Сергей Геннадьевич`;
+            } else if(type === 'study') {
+                text = `Я как учитель: Иван Петрович\nСегодня: 09.06.26\n\nНастоящим документом подтверждается, что ребёнок: [ФИО ученика] действительно числится обучающимся в данном престижном междисциплинарном заведении МХЛОР в текущем учебном году.\n\nПодпись учителя: [Имя учителя]\nДиректор МХЛОР: Сергей Геннадьевич`;
+            } else if(type === 'absence') {
+                text = `Я как учитель: Иван Петрович\nСегодня: 09.06.26\n\nОтпускаю ребёнка: [ФИО ученика] из класса: [Укажите класс] ввиду экстренной необходимости отсутствия по уважительным семейным обстоятельствам, согласованным с родителями.\n\nПодпись учителя: [Имя учителя]\nДиректор МХЛОР: Сергей Геннадьевич`;
+            }
+            document.getElementById('word-widget-textarea').value = text;
+            document.getElementById('widget-status-indicator').innerText = "Статус: Шаблон готов к заполнению и отправке";
+        }
+
+        function submitWidgetDocument() {
+            let txt = document.getElementById('word-widget-textarea').value;
+            if(!txt.trim()) return alert("Сначала напишите что-нибудь в окне Word Windows!");
+            
+            let indicator = document.getElementById('widget-status-indicator');
+            let btn = document.getElementById('widget-submit-btn');
+            
+            btn.disabled = true;
+            // Шаг 1: Появляется серая галочка
+            indicator.innerHTML = `Отправлено к директору <span style="color:#7f8c8d; font-weight:bold;">[ ✓ ]</span>`;
+            
+            // Шаг 2: Через 3 секунды меняется на зеленую стрелочку и "Одобрено!"
+            setTimeout(() => {
+                indicator.innerHTML = `<span style="color:var(--accent-green); font-weight:bold;">🟢 Одобрено! ➔ директор просмотрел</span>`;
+                btn.disabled = false;
+            }, 3000);
+        }
+
+        // Расписание занятий
         function renderSchedule() {
             const container = document.getElementById('schedule-container');
             container.innerHTML = "";
             const daysRu = { sun: "Воскресенье", mon: "Понедельник", tue: "Вторник", wed: "Среда", thu: "Четверг", fri: "Пятница", sat: "Суббота" };
             const daysHe = { sun: "יום ראשון", mon: "יום שני", tue: "יום שלישי", wed: "יום רביעי", thu: "יום חמישי", fri: "יום שישי", sat: "יום שבת" };
 
+            // Классы каждый день по-разному распределяются
+            const dailyClassRotation = {
+                sun: ["8А", "9А", "6А", "8А", "9А", "6А", "8А", "9А", "6А", "8А"],
+                mon: ["8А", "6А", "9А", "6А", "8А", "9А", "6А", "8А", "9А", "6А"], // Понедельник 1 урок - Важное
+                tue: ["——", "9А", "8А", "9А", "6А", "8А", "9А", "6А", "8А", "9А"], // Вторник 1 урок - Окно
+                wed: ["6А", "8А", "9А", "8А", "6А", "9А", "8А", "6А", "9А", "8А"],
+                thu: ["9А", "6А", "8А", "9А", "6А", "8А", "9А", "6А", "8А", "9А"],
+                fri: ["8А", "9А", "6А", "8А", "9А", "6А", "8А", "9А", "6А", "8А"],
+                sat: ["6А", "8А", "9А", "6А", "8А"] // Суббота укороченная
+            };
+
             Object.keys(scheduleDB).forEach(d => {
                 let div = document.createElement('div'); div.className = "day-section";
                 let html = `<div class="day-header">${daysRu[d]} / ${daysHe[d]} ${d==='sat'?'(Короткий день)':''}</div>`;
                 
                 scheduleDB[d].forEach((l, idx) => {
+                    let rotatedClass = dailyClassRotation[d][idx] || "МХЛОР";
+                    
+                    // Особые условия на 1-й урок
+                    if(idx === 0) {
+                        if(d === 'mon') { l.name = "Разговоры о важном"; l.class = "8А"; }
+                        if(d === 'tue') { l.name = "——"; l.class = ""; }
+                    } else if (l.isIvanPetrovich) {
+                        l.class = rotatedClass;
+                    }
+
                     let isWindow = (l.name === "——" && l.overrideType !== 'event');
+                    
                     html += `<div class="lesson-row">
                         <div class="lesson-num">${l.num}</div>
                         <div class="lesson-time">${l.time}</div>
@@ -992,11 +1139,12 @@
                         </div>
                         <div class="lesson-details">
                             ${l.overrideType==='event' && l.eventName ? `<span style="color:var(--danger-red); font-weight:bold;">${l.eventName}</span>` : 
-                              (l.name === "——" ? `<span class="empty-window">Пустое окно / חלון פנוи</span>` : `<div><strong>${l.name}</strong><span class="class-badge">${l.class}</span></div>`)}
+                              (l.name === "——" ? `<span class="empty-window">Пустое окно / חלון פנוי</span>` : `<div><strong>${l.name}</strong>${l.class ? `<span class="class-badge">${l.class}</span>` : ''}</div>`)}
                             
-                            <div class="teacher-inputs">
-                                ${l.overrideType==='bitul'?'<span class="status-text">ביטول שיעור</span>':''}
-                                ${l.overrideType==='machlif' && l.machlifName ?`<span class="status-text" style="color:var(--accent-orange)">Замена: ${l.machlifName}</span>`:''}
+                            <div class="teacher-inputs" style="display:flex; align-items:center;">
+                                ${l.overrideType==='bitul' ? '<span class="status-text" style="margin-right:10px;">ביטול שיעور</span>' : ''}
+                                ${l.overrideType==='machlif' && l.machlifName ? `<span class="status-text" style="margin-right:10px;">מורה מחлиף/ה: ${l.machlifName}</span>` : ''}
+                                
                                 <select onchange="handleScheduleAction('${d}',${idx},this.value)">
                                     <option value="">Действие</option>
                                     <option value="bitul" ${l.overrideType==='bitul'?'selected':''}>Отмена</option>
@@ -1030,7 +1178,7 @@
         function exportData() {
             let data = { grades: localStorage.getItem('mhlor_grades'), topics: localStorage.getItem('mhlor_topics'), schedule: localStorage.getItem('mhlor_schedule'), reports: localStorage.getItem('mhlor_submitted_reports') };
             let a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
-            a.download = "mhlor_v3_perfect.json"; a.click();
+            a.download = "mhlor_v4_system.json"; a.click();
         }
         function importData(input) {
             let file = input.files[0]; if(!file) return;
@@ -1044,10 +1192,10 @@
             }; r.readAsText(file);
         }
 
-        // Старт системы
+        // Инициализация при запуске
         let currentToday = new Date();
-        document.getElementById('grade-date-select').value = `${currentToday.getFullYear()}-${(currentToday.getMonth()+1).toString().padStart(2,'0')}-${currentToday.getDate().toString().padStart(2,'0')}`;
-        document.getElementById('new-topic-date').value = document.getElementById('grade-date-select').value;
+        document.getElementById('grade-date-select').value = "2026-06-09"; // Системный день 9 июня
+        document.getElementById('new-topic-date').value = "2026-06-09";
         renderGrades();
     </script>
 </body>
