@@ -579,7 +579,10 @@
                 </div>
                 <div>
                     <label>Дата работы: </label>
-                    <input type="date" id="grade-date-select" onchange="renderGrades()">
+                    <input type="date" id="grade-date-select" onchange="handleDateChange()">
+                </div>
+                <div>
+                    <button id="end-term-btn" onclick="toggleEndTerm()" style="padding: 8px 16px; font-size: 0.95rem; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; color: white; transition: background 0.3s; background-color: var(--accent-green);">Закончить четверть</button>
                 </div>
             </div>
             <div id="current-topic-display" class="current-topic-badge"></div>
@@ -758,9 +761,80 @@
             localStorage.setItem('mhlor_grades', JSON.stringify(gradesDB));
         }
 
+        // Динамическое определение повышенного/переведенного класса с 1 сентября 2026
+        function getDynamicClassName(baseClass) {
+            let dt = document.getElementById('grade-date-select').value;
+            if (dt && dt >= '2026-09-01') {
+                if (baseClass === "8А") return "9А";
+                if (baseClass === "6А") return "7А";
+                if (baseClass === "9А") return "10А";
+            }
+            return baseClass;
+        }
+
+        // Динамическое обновление выпадающего списка классов в зависимости от даты
+        function updateClassSelectOptions(dt) {
+            const select = document.getElementById('class-select');
+            const currentVal = select.value;
+            if (dt >= '2026-09-01') {
+                select.innerHTML = `
+                    <option value="8А">9А класс ('ט 1)</option>
+                    <option value="6А">7А класс ('ז 1)</option>
+                    <option value="9А">10А класс ('י 1)</option>
+                `;
+            } else {
+                select.innerHTML = `
+                    <option value="8А">8А класс ('ח 1)</option>
+                    <option value="6А">6А класс ('ו 1)</option>
+                    <option value="9А">9А класс ('ט 1)</option>
+                `;
+            }
+            if(currentVal) select.value = currentVal;
+        }
+
+        // Динамическое обновление шапки сайта
+        function updateHeaderInfo() {
+            let dt = document.getElementById('grade-date-select').value;
+            const infoDiv = document.querySelector('.teacher-info');
+            if (dt >= '2026-09-01') {
+                infoDiv.innerHTML = `Преподаватель: Иван Петрович (Химическая математика) | Классы: 7А, 9А, 10А`;
+            } else {
+                infoDiv.innerHTML = `Преподаватель: Иван Петрович (Химическая математика) | Классы: 6А, 8А, 9А`;
+            }
+        }
+
+        // Управление состоянием кнопки "Закончить четверть"
+        function initEndTermBtn() {
+            let btn = document.getElementById('end-term-btn');
+            let isEnded = localStorage.getItem('mhlor_term_ended') === 'true';
+            if (isEnded) {
+                btn.style.backgroundColor = 'var(--danger-red)';
+                btn.innerText = 'Четверть окончена (Заблокировано)';
+            } else {
+                btn.style.backgroundColor = 'var(--accent-green)';
+                btn.innerText = 'Закончить четверть';
+            }
+        }
+
+        function toggleEndTerm() {
+            let isEnded = localStorage.getItem('mhlor_term_ended') === 'true';
+            localStorage.setItem('mhlor_term_ended', !isEnded ? 'true' : 'false');
+            initEndTermBtn();
+            renderGrades();
+        }
+
+        function handleDateChange() {
+            let dt = document.getElementById('grade-date-select').value;
+            updateClassSelectOptions(dt);
+            updateHeaderInfo();
+            renderGrades();
+        }
+
         // Динамическое расширение автоматических оценок для 6А и 9А, если пользователь выбирает ЛЮБУЮ новую дату в календаре
         function verifyAndAutoFillDate(cl, dt) {
             if (cl === "8А") return; // 8А класс никогда не автозаполняется
+            if (localStorage.getItem('mhlor_term_ended') === 'true') return; // Если четверть закончена — автозаполнение заблокировано!
+            
             gradesDB[cl].forEach(st => {
                 if (st.marks[dt] === undefined) {
                     const variants = ["5", "4", "3", "5", "Н", "4"];
@@ -915,14 +989,15 @@
             
             if(!dt) { table.innerHTML = "<tr><td>Выберите дату выше</td></tr>"; badge.style.display="none"; return; }
             
-            // Если выбрана новая дата, фоновый генератор моментально выставит оценки для 6А и 9А
+            // Если четверть не закончена, фоновый генератор выставит оценки для 6А и 9А
             verifyAndAutoFillDate(cl, dt);
 
             let matched = topicsDB.find(t => t.date === dt);
             badge.style.display = "block";
             badge.innerHTML = matched ? `📚 Тема: <strong>${matched.name}</strong>` : `ℹ️ Тема на эту дату не задана.`;
 
-            let html = `<tr><th>Ученик</th><th>Ср. балл</th><th>Категория</th><th>Оценка за ${dt.split('-').reverse().join('.')}</th></tr>`;
+            let displayClass = getDynamicClassName(cl);
+            let html = `<tr><th>Ученик</th><th>Ср. балл</th><th>Категория</th><th>Оценка за ${dt.split('-').reverse().join('.')} (Класс ${displayClass})</th></tr>`;
             gradesDB[cl].forEach((st, idx) => {
                 let currentMark = st.marks[dt] || "";
                 let marksArr = Object.values(st.marks).map(v => parseInt(v)).filter(v => !isNaN(v));
@@ -1120,15 +1195,15 @@
                 
                 scheduleDB[d].forEach((l, idx) => {
                     let rotatedClass = dailyClassRotation[d][idx] || "МХЛОР";
+                    let currentClass = l.isIvanPetrovich ? rotatedClass : l.class;
                     
                     // Особые условия на 1-й урок
                     if(idx === 0) {
-                        if(d === 'mon') { l.name = "Разговоры о важном"; l.class = "8А"; }
-                        if(d === 'tue') { l.name = "——"; l.class = ""; }
-                    } else if (l.isIvanPetrovich) {
-                        l.class = rotatedClass;
+                        if(d === 'mon') { l.name = "Разговоры о важном"; currentClass = "8А"; }
+                        if(d === 'tue') { l.name = "——"; currentClass = ""; }
                     }
 
+                    let displayClass = getDynamicClassName(currentClass);
                     let isWindow = (l.name === "——" && l.overrideType !== 'event');
                     
                     html += `<div class="lesson-row">
@@ -1139,11 +1214,11 @@
                         </div>
                         <div class="lesson-details">
                             ${l.overrideType==='event' && l.eventName ? `<span style="color:var(--danger-red); font-weight:bold;">${l.eventName}</span>` : 
-                              (l.name === "——" ? `<span class="empty-window">Пустое окно / חלון פנוי</span>` : `<div><strong>${l.name}</strong>${l.class ? `<span class="class-badge">${l.class}</span>` : ''}</div>`)}
+                              (l.name === "——" ? `<span class="empty-window">Пустое окно / חחלון פנוי</span>` : `<div><strong>${l.name}</strong>${displayClass ? `<span class="class-badge">${displayClass}</span>` : ''}</div>`)}
                             
                             <div class="teacher-inputs" style="display:flex; align-items:center;">
                                 ${l.overrideType==='bitul' ? '<span class="status-text" style="margin-right:10px;">ביטול שיעور</span>' : ''}
-                                ${l.overrideType==='machlif' && l.machlifName ? `<span class="status-text" style="margin-right:10px;">מורה מחлиף/ה: ${l.machlifName}</span>` : ''}
+                                ${l.overrideType==='machlif' && l.machlifName ? `<span class="status-text" style="margin-right:10px;">מורה מחליף/ה: ${l.machlifName}</span>` : ''}
                                 
                                 <select onchange="handleScheduleAction('${d}',${idx},this.value)">
                                     <option value="">Действие</option>
@@ -1196,6 +1271,11 @@
         let currentToday = new Date();
         document.getElementById('grade-date-select').value = "2026-06-09"; // Системный день 9 июня
         document.getElementById('new-topic-date').value = "2026-06-09";
+        
+        // Первичный запуск вспомогательных функций даты
+        updateClassSelectOptions("2026-06-09");
+        updateHeaderInfo();
+        initEndTermBtn();
         renderGrades();
     </script>
 </body>
